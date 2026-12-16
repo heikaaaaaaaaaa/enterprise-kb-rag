@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>企业知识问答助手</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.6 "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: #172927;
+      background: #f5f6f2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #143630; color: #f4fff8; }
+    header > div {
+      max-width: 1080px; margin: auto; padding: 1.2rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    header a { color: inherit; text-underline-offset: .25em; }
+    main { max-width: 1080px; margin: auto; padding: 2.4rem 1.5rem 4rem; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.2; margin: 0 0 1.3rem; }
+    h2 { font-size: 1.15rem; margin: 0 0 .8rem; }
+    h3 { font-size: .98rem; margin: 0; }
+    .card { background: white; border: 1px solid #dce4df; border-radius: 14px; padding: 1.2rem; }
+    label { display: block; font-weight: 600; margin-bottom: .35rem; }
+    textarea, select, button { font: inherit; }
+    textarea, select {
+      color: inherit; border: 1px solid #9eafa7; border-radius: 8px;
+      background: white; padding: .55rem .75rem;
+    }
+    textarea { width: 100%; min-height: 95px; resize: vertical; }
+    button {
+      border: 1px solid #215b4d; border-radius: 8px; padding: .55rem .9rem;
+      color: #fff; background: #215b4d; cursor: pointer;
+    }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 3px solid #b77123; outline-offset: 2px; }
+    .actions, .examples { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+    .actions { margin-top: .8rem; }
+    .actions label { margin: 0; }
+    .actions button { margin-left: auto; }
+    .examples { margin-top: .9rem; }
+    .examples button { border-color: #d1ddd4; background: #ecf4ed; color: #215146; font-size: .88rem; }
+    .status { min-height: 1.6rem; margin: 1.05rem 0 .8rem; color: #475951; }
+    .status[data-error="true"] { color: #9a2626; }
+    .columns { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; align-items: start; }
+    .passage { border-top: 1px solid #dce4df; margin-top: .85rem; padding-top: .85rem; }
+    .meta { color: #435952; font-size: .83rem; margin: .2rem 0 .45rem; }
+    .text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+    @media (max-width: 680px) {
+      main { padding: 1.5rem 1rem 2rem; }
+      header > div { padding: .8rem 1rem; }
+      .columns { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header><div><strong>企业知识问答助手</strong><a href="/docs">接口文档</a></div></header>
+  <main>
+    <h1>查询企业知识库</h1>
+    <form class="card" id="ask-form">
+      <label for="question">问题</label>
+      <textarea id="question" maxlength="500" rows="3" required placeholder="例如：一线城市的住宿报销上限是多少？"></textarea>
+      <div class="actions">
+        <label for="top-k">最多返回</label>
+        <select id="top-k" aria-label="最大片段数">
+          <option value="1">1 条</option><option value="3" selected>3 条</option>
+          <option value="5">5 条</option><option value="10">10 条</option>
+        </select>
+        <button type="submit" id="submit">提问</button>
+      </div>
+      <div class="examples">
+        <button type="button" data-question="一线城市的住宿报销上限是多少？">住宿报销上限</button>
+        <button type="button" data-question="报销需要哪些材料？">报销材料</button>
+      </div>
+    </form>
+    <p class="status" id="status" role="status"></p>
+    <div class="columns">
+      <section class="card"><h2>回答</h2><p class="text" id="answer">提问后在此显示回答。</p></section>
+      <section class="card"><h2>检索资料</h2><div id="sources">提问后在此显示命中的资料。</div></section>
+    </div>
+  </main>
+  <script>
+    const form = document.querySelector("#ask-form");
+    const question = document.querySelector("#question");
+    const topK = document.querySelector("#top-k");
+    const submit = document.querySelector("#submit");
+    const status = document.querySelector("#status");
+    const answer = document.querySelector("#answer");
+    const sources = document.querySelector("#sources");
+
+    for (const button of document.querySelectorAll("[data-question]")) {
+      button.addEventListener("click", () => {
+        question.value = button.dataset.question;
+        question.focus();
+      });
+    }
+
+    function renderSources(items) {
+      sources.replaceChildren();
+      if (!items.length) {
+        sources.textContent = "没有匹配的资料。";
+      }
+      for (const item of items) {
+        const article = document.createElement("article");
+        article.className = "passage";
+        const heading = document.createElement("h3");
+        heading.textContent = "[" + item.number + "] " + item.heading;
+        const meta = document.createElement("p");
+        meta.className = "meta";
+        meta.textContent = item.source + " · BM25 " + item.score.toFixed(4);
+        const excerpt = document.createElement("p");
+        excerpt.className = "text";
+        excerpt.textContent = item.text;
+        article.append(heading, meta, excerpt);
+        sources.append(article);
+      }
+    }
+
+    async function consumeEvents(response, handle) {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) {
+            break;
+          }
+          buffer += decoder.decode(value, { stream: true });
+          let boundary = buffer.indexOf("\n\n");
+          while (boundary !== -1) {
+            const frame = buffer.slice(0, boundary);
+            buffer = buffer.slice(boundary + 2);
+            const [eventLine, dataLine] = frame.split("\n");
+            if (eventLine.startsWith("event: ") && dataLine?.startsWith("data: ")) {
+              handle(eventLine.slice(7), JSON.parse(dataLine.slice(6)));
+            }
+            boundary = buffer.indexOf("\n\n");
+          }
+        }
+      } finally {
+        await reader.cancel().catch(() => {});
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = question.value.trim();
+      if (!input) {
+        status.textContent = "请输入问题。";
+        question.focus();
+        return;
+      }
+      submit.disabled = true;
+      status.dataset.error = "false";
+      status.textContent = "正在检索资料…";
+      answer.textContent = "";
+      sources.replaceChildren();
+
+      let finished = false;
+      try {
+        const response = await fetch("/ask/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: input, top_k: Number(topK.value) }),
+        });
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(typeof error.detail === "string" ? error.detail : "请检查问题和返回条数。");
+        }
+        await consumeEvents(response, (name, data) => {
+          if (name === "sources") {
+            renderSources(data.sources);
+            status.textContent = "资料已返回，等待回答…";
+          } else if (name === "delta") {
+            answer.append(document.createTextNode(data.text));
+          } else if (name === "done") {
+            finished = true;
+            status.textContent = data.mode === "no_match" ? "未找到相关片段" : "查询完成";
+            if (data.mode === "retrieval_only") {
+              status.textContent = "检索模式";
+              answer.textContent = "未配置 DeepSeek API Key。请查看命中的资料。";
+            }
+          } else if (name === "error") {
+            throw new Error(data.detail);
+          }
+        });
+        if (!finished) {
+          throw new Error("连接提前结束，请重试。");
+        }
+      } catch (error) {
+        status.dataset.error = "true";
+        status.textContent = error.message;
+        answer.textContent = "未获得完整回答。";
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
