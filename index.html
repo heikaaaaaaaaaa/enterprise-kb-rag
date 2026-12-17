@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="企业知识库问答作品展示：用公开样例核对回答来源，并查看资料不足时的处理。"><title>企业知识库问答｜在线演示</title>
+<style>
+:root{font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:#1d2939;background:#f2f4f8;line-height:1.7}*{box-sizing:border-box}body{margin:0}main{max-width:1060px;margin:auto;padding:35px 25px}.head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:26px}.eyebrow{font-weight:700;font-size:13px;color:#3655ad}.head h1{margin:4px 0 6px;font-size:clamp(28px,5.4vw,48px);line-height:1.23;letter-spacing:-.035em}.head p,footer{margin:0;color:#4e5d73}.repo{white-space:nowrap;color:#244484;padding:9px 13px;border:1px solid #c8d1e1;border-radius:8px;text-decoration:none;margin-top:9px;background:white}.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}.panel{background:white;border:1px solid #d6ddeb;border-radius:13px;padding:21px}.panel h2{font-size:19px;margin:0 0 9px}.row{display:flex;gap:8px}input,button{font:inherit;border-radius:8px}input{width:100%;min-width:0;border:1px solid #afbdd6;padding:10px 11px;background:#fbfcff;color:#15233a}button{cursor:pointer;border:1px solid #bccae0;background:#f3f6fc;color:#203c76;padding:8px 12px;white-space:nowrap}.submit{background:#294eae;border-color:#294eae;color:white;font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.chips button{white-space:normal;font-size:13px;text-align:left}.chips button[aria-pressed=true]{background:#e2ebff;border-color:#7490d6;color:#193972}.step{font-size:13px;color:#3b5da4;font-weight:700;margin:0 0 8px}.answer{margin-top:19px;background:#f5f8ff;border-radius:9px;border:1px solid #dbe5fa;padding:15px}.answer p{margin:5px 0}.answer strong{font-size:19px;color:#182e5b}a{color:#1a45a2}.evidence{padding:0 0 0 13px;margin:10px 0 4px;border-left:3px solid #5876cb;color:#2c3d58;white-space:pre-line}.source p{margin:5px 0}.small{font-size:13px;color:#4d5d75}.documents{padding-left:19px}.documents li{margin:6px 0}.disclosure{font-size:14px;background:#e7eefc;padding:11px 12px;border-radius:8px;color:#23375e;margin-top:0}footer{font-size:13px;margin-top:16px}[hidden]{display:none!important}:is(button,input,a):focus-visible{outline:3px solid #6b87db;outline-offset:3px}@media(max-width:720px){main{padding:21px 13px}.head{gap:8px;margin-bottom:17px}.repo{font-size:13px;margin-top:4px;padding:5px 8px}.grid{grid-template-columns:1fr;gap:12px}.panel{padding:14px}}
+</style></head><body><main>
+<header class="head"><div><div class="eyebrow">项目演示</div><h1>企业知识库问答</h1><p>找到制度条款，再回到原文核对答案。</p></div><a class="repo" href="https://github.com/heikaaaaaaaaaa/enterprise-kb-rag">查看源码</a></header>
+<div class="grid"><section class="panel"><h2>试问一个问题</h2><form id="ask" class="row"><input id="q" aria-label="输入问题" required maxlength="500" placeholder="例如：一线城市住宿报销上限是多少？"><button class="submit" type="submit">查找依据</button></form>
+<div class="chips" aria-label="示例问题">
+<button type="button" data-id="city">一线城市住宿</button><button type="button" data-id="newcity">新一线城市住宿</button><button type="button" data-id="remote">远程办公</button><button type="button" data-id="export">导出数据</button><button type="button" data-id="missing">资料没写怎么办</button>
+</div><section class="answer" aria-live="polite"><div class="step" id="state"></div><strong id="answer"></strong><p id="detail"></p><div id="source-box" class="source" hidden><p class="small"><a id="source" href="#">核对原文</a></p><blockquote id="excerpt" class="evidence"></blockquote></div></section></section>
+<aside class="panel"><h2>演示资料</h2><p class="disclosure">本页使用公开样例和本地规则匹配，不调用 DeepSeek，也不上传输入。内容不代表真实公司政策。</p><ul class="documents" id="docs"></ul><p class="small">完整项目用 FastAPI、BM25 检索和 DeepSeek。查看 <a href="https://github.com/heikaaaaaaaaaa/enterprise-kb-rag#本地运行">本地运行说明</a>，体验实际接口和流式回答。</p></aside></div>
+<footer>没有资料支持时，本页不编造答案。</footer></main>
+<script>
+const base='https://github.com/heikaaaaaaaaaa/enterprise-kb-rag/blob/main/data/';
+const src=(name,lines='')=>base+encodeURIComponent(name+'.md')+lines;
+const rules={
+ city:{q:'一线城市住宿报销上限是多少？',a:'600 元／晚（含税）',d:'如果问的是新一线城市，上限是 450 元／晚；两者不要混用。',f:'报销制度',s:'住宿',l:'#L14-L24',e:'按城市等级执行，每晚上限（含税）：一线城市 600 元，新一线城市 450 元，其他城市 350 元。'},
+ newcity:{q:'新一线城市住宿报销上限是多少？',a:'450 元／晚（含税）',d:'超过标准的部分原则上自行承担，特殊情形按制度说明。',f:'报销制度',s:'住宿',l:'#L14-L24',e:'按城市等级执行，每晚上限（含税）：一线城市 600 元，新一线城市 450 元，其他城市 350 元。'},
+ remote:{q:'每周能申请几天远程办公？',a:'每周可申请 2 天远程办公',d:'需要提前一天在 OA 提交，经直属主管审批。连续超过 5 个工作日还需部门负责人额外审批。',f:'员工手册',s:'工作时间与考勤',l:'#L2-L8',e:'远程办公：每周可申请 2 天远程办公，需提前一天在 OA 提交，直属主管审批通过后生效。'},
+ export:{q:'如何导出数据？邮件下载链接有效多久？',a:'从「设置 → 数据管理 → 导出」操作',d:'支持 CSV 和 JSON。任务完成后会邮件通知，下载链接 24 小时有效。',f:'产品FAQ',s:'数据与安全',l:'#L22-L28',e:'导出任务完成后会邮件通知下载链接，链接 24 小时有效。'},
+ missing:{q:'停车费按月报销吗？',a:'样例不足，无法确认',d:'在线演示只覆盖少量样例问题。没有匹配到能支持回答的条款时，不猜测。'}
+};
+const get=id=>document.getElementById(id), chips=[...document.querySelectorAll('[data-id]')];
+function lookup(value){
+ const t=value.trim().replace(/\s+/g,'');
+ const ambiguous=/不是|不属于|除外|假如|如果|还是|对比|区别|分别/.test(t);
+ if(!ambiguous&&/住宿|酒店/.test(t)&&/报销|上限|标准|多少钱/.test(t)){
+   if(/新一线/.test(t))return 'newcity';
+   if(/一线/.test(t)&&!/其他|二线|三线/.test(t))return 'city';
+ }
+ if(!ambiguous&&/远程办公|居家办公/.test(t)&&/每周|几天|怎么申请|如何申请/.test(t))return 'remote';
+ if(!ambiguous&&/导出/.test(t)&&/数据|下载链接/.test(t))return 'export';
+ return 'missing';
+}
+function show(id){
+ const r=rules[id];
+ get('state').textContent=r.f?'已匹配样例条款':'未匹配到依据';
+ get('answer').textContent=r.a;get('detail').textContent=r.d;
+ get('source-box').hidden=!r.f;
+ get('source').textContent=r.f?'《'+r.f+'》 · '+r.s+'（查看原文）':'';
+ get('source').href=r.f?src(r.f,r.l):'#';
+ get('excerpt').textContent=r.e||'';
+ chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
+}
+chips.forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.id;get('q').value=rules[id].q;show(id);}));
+get('ask').addEventListener('submit',e=>{e.preventDefault();show(lookup(get('q').value));});
+for(const f of ['报销制度','员工手册','产品FAQ']){
+ const li=document.createElement('li'),a=document.createElement('a');a.href=src(f);a.textContent=f;li.append(a);get('docs').append(li);
+}
+get('q').value=rules.city.q;show('city');
+</script></body></html>
