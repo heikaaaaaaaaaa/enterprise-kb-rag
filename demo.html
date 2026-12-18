@@ -1,125 +1,276 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>企业知识问答助手</title>
-  <style>
-    :root {
-      color-scheme: light;
-      font: 16px/1.6 "Microsoft YaHei", "PingFang SC", sans-serif;
-      color: #172927;
-      background: #f5f6f2;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    header { background: #143630; color: #f4fff8; }
-    header > div {
-      max-width: 1080px; margin: auto; padding: 1.2rem 1.5rem;
-      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-    }
-    header a { color: inherit; text-underline-offset: .25em; }
-    main { max-width: 1080px; margin: auto; padding: 2.4rem 1.5rem 4rem; }
-    h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.2; margin: 0 0 1.3rem; }
-    h2 { font-size: 1.15rem; margin: 0 0 .8rem; }
-    h3 { font-size: .98rem; margin: 0; }
-    .card { background: white; border: 1px solid #dce4df; border-radius: 14px; padding: 1.2rem; }
-    label { display: block; font-weight: 600; margin-bottom: .35rem; }
-    textarea, select, button { font: inherit; }
-    textarea, select {
-      color: inherit; border: 1px solid #9eafa7; border-radius: 8px;
-      background: white; padding: .55rem .75rem;
-    }
-    textarea { width: 100%; min-height: 95px; resize: vertical; }
-    button {
-      border: 1px solid #215b4d; border-radius: 8px; padding: .55rem .9rem;
-      color: #fff; background: #215b4d; cursor: pointer;
-    }
-    button:disabled { opacity: .65; cursor: wait; }
-    :focus-visible { outline: 3px solid #b77123; outline-offset: 2px; }
-    .actions, .examples { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
-    .actions { margin-top: .8rem; }
-    .actions label { margin: 0; }
-    .actions button { margin-left: auto; }
-    .examples { margin-top: .9rem; }
-    .examples button { border-color: #d1ddd4; background: #ecf4ed; color: #215146; font-size: .88rem; }
-    .status { min-height: 1.6rem; margin: 1.05rem 0 .8rem; color: #475951; }
-    .status[data-error="true"] { color: #9a2626; }
-    .columns { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; align-items: start; }
-    .passage { border-top: 1px solid #dce4df; margin-top: .85rem; padding-top: .85rem; }
-    .meta { color: #435952; font-size: .83rem; margin: .2rem 0 .45rem; }
-    .text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-    @media (max-width: 680px) {
-      main { padding: 1.5rem 1rem 2rem; }
-      header > div { padding: .8rem 1rem; }
-      .columns { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>企业知识库 · 政策检索工作台</title>
+<style>
+:root{--ink:#142a25;--green:#176653;--muted:#576d65;--line:#d9e1da;--paper:#f7f8f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Microsoft YaHei UI","PingFang SC",sans-serif}
+h1,h2,h3,p{margin:0}
+button,textarea,select{font:inherit;color:inherit}
+a,button,select{cursor:pointer}
+button,a{display:inline-flex;align-items:center;gap:9px;border:0;background:none;text-decoration:none;color:inherit;padding:0;transition:color .16s,background .16s}
+button:hover,a:hover{color:var(--green)}
+:focus-visible{outline:2px solid #418773;outline-offset:3px}
+svg{flex:none;display:block}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1140px,86%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+nav,.bar,.row{display:flex;align-items:center;justify-content:space-between}
+nav{height:84px;font-size:14px;color:var(--muted)}
+.brand{font-size:21px;font-weight:700;letter-spacing:1px;color:var(--ink);gap:12px}
+nav a svg.icon{width:17px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 30%;gap:9%;padding:clamp(65px,11vh,140px) 0 70px}
+.kicker{display:flex;align-items:center;gap:12px;color:var(--green);font-size:14px;letter-spacing:.15em;font-weight:600}
+.kicker:before{content:"";width:30px;height:2px;background:currentColor}
+h1{font-size:clamp(30px,3.14vw,42px);line-height:1.35;letter-spacing:-.035em;margin:17px 0 12px}
+h1 span{color:var(--green)}
+.intro{color:var(--muted);font-size:17px}
+form{background:white;border:1px solid #a7bfb2;border-radius:16px;box-shadow:0 7px 21px #19382909,0 2px 4px #19382906;padding:19px 18px 16px 22px;margin:34px 0 38px}
+form:focus-within{border-color:var(--green);box-shadow:0 0 0 3px #17665312}
+textarea{display:block;resize:none;border:0;width:100%;height:76px;padding:0;outline:none!important;font-size:18px;background:transparent}
+textarea::placeholder{color:#788a83}
+.bar,label{font-size:14px;color:var(--muted)}
+label{display:flex;align-items:center;gap:7px}
+select{border:none;background:transparent;padding:6px 0;color:var(--ink)}
+#submit{background:var(--green);color:white;height:46px;padding:0 20px;border-radius:10px;font-size:16px;gap:13px}
+#submit:hover{background:#104f41}
+#submit:disabled{opacity:.72;cursor:wait}
+.examples h2{color:var(--muted);font-size:14px;font-weight:500;letter-spacing:.08em;margin-bottom:8px}
+.examples button{width:100%;height:58px;border-bottom:1px solid var(--line);gap:14px;text-align:left}
+.examples button:hover{background:#eef3ed}
+.examples .icon{color:var(--green)}
+.examples .end{margin-left:auto;color:#788e85;width:17px}
+aside{align-self:center;min-width:0}
+.book{width:100%;margin:-32px 0 6px}
+.caption{border-top:1px solid #bccdc1;padding-top:18px;font-size:15px;color:#465f55}
+.caption .row{color:var(--green);font-size:13px;letter-spacing:.06em}
+.caption h2{font-size:19px;color:var(--ink);margin:10px 0 6px}
+.caption p{line-height:1.9}
+.back,#workspace,.active .home,.active aside{display:none}
+.active .back{display:inline-flex}
+.active main{display:block;padding-top:38px}
+.active form{margin:16px 0 38px;padding:14px 18px;display:flex;gap:16px;align-items:center}
+.active textarea{height:46px;line-height:30px;padding:8px 0}
+.active .bar{gap:22px;flex:none}
+.active #workspace{display:grid;grid-template-columns:1.15fr 1fr;gap:6%;overflow-wrap:anywhere}
+#workspace h2{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+#workspace .icon{color:var(--green)}
+#status{color:var(--muted);font-size:14px;margin-left:auto;font-weight:400}
+#status.error{color:#a53522}
+#answer{white-space:pre-wrap;line-height:2}
+.lead{text-wrap:balance;font-size:21px;font-weight:600;line-height:1.8}
+.amount{white-space:nowrap;color:var(--green);font-weight:bold;font-size:1.12em}
+#answer h3{margin:26px 0 8px;font-size:16px}
+.ref,.num{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:5px;background:#e0eee6;color:var(--green);font:600 14px Arial;vertical-align:middle;margin:0 3px}
+.ref:hover,.ref.chosen,.selected .num{color:white;background:var(--green)}
+.links{border-top:1px solid var(--line);margin-top:30px;padding-top:18px;font-size:14px;color:var(--muted)}
+.links button{margin:6px 12px 6px 0}
+article{padding:20px;border:1px solid var(--line);border-radius:10px;background:white;margin-bottom:14px;scroll-margin:20px;transition:border-color .2s}
+article.selected{border-color:var(--green);box-shadow:inset 3px 0 var(--green)}
+summary{cursor:pointer;list-style:none;font-weight:600;font-size:17px}
+summary::after{content:"";float:right;width:8px;height:8px;margin:7px 5px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+details[open] summary::after{transform:rotate(225deg);margin-top:12px}
+article:has(details:not([open])){padding-block:12px}
+article:focus{outline:none}
+.active textarea{field-sizing:content;height:auto;min-height:46px;max-height:150px}
+@media(min-width:851px){#workspace section:first-child{position:sticky;top:22px;align-self:start}}
+@media(max-height:800px) and (min-width:851px){main{padding-top:54px}form{margin:26px 0}}
+@media(max-width:360px){.bar,.active .bar{gap:4px}label{gap:3px}.bar label svg{display:none}}
+.meta{font-size:13px;color:var(--muted);margin:5px 0 14px}
+.excerpt{white-space:pre-line;font-size:15px;line-height:1.9}
+table{width:100%;border-collapse:collapse;margin:12px 0;text-align:left}
+th,td{padding:6px 12px;border-bottom:1px solid var(--line)}
+th{background:#edf3ed}
+@media(max-width:1050px){.wrap{width:90%}main{gap:5%}.caption{font-size:14px}}
+@media(max-width:850px){
+main,.active #workspace{display:block}aside{display:none}.wrap{max-width:675px}
+.active form{display:block}.active textarea{min-height:70px;padding:0}
+#workspace section+section{margin-top:36px}
+}
+@media(max-width:600px){
+.wrap{width:calc(100% - 40px)}
+nav{height:68px;font-size:13px}.brand{font-size:18px;gap:8px}.brand svg{width:29px}
+main{padding:54px 0 32px}.kicker{font-size:13px}
+h1{font-size:clamp(26px,8vw,36px);margin:16px 0 14px;line-height:1.42}
+h1 span{display:block}.intro{font-size:15px}
+form,.active form{padding:15px;margin:27px 0 32px;border-radius:13px}
+textarea{height:89px;font-size:16px}
+#submit{padding:0 16px;gap:9px}
+.examples button{font-size:16px;gap:10px;height:auto;min-height:59px}
+.active main{padding-top:22px}.active form{margin:14px 0 26px}
+.lead{font-size:18px}article{padding:15px}
+}
+</style>
 <body>
-  <header><div><strong>企业知识问答助手</strong><a href="/docs">接口文档</a></div></header>
-  <main>
-    <h1>查询企业知识库</h1>
-    <form class="card" id="ask-form">
-      <label for="question">问题</label>
-      <textarea id="question" maxlength="500" rows="3" required placeholder="例如：一线城市的住宿报销上限是多少？"></textarea>
-      <div class="actions">
-        <label for="top-k">最多返回</label>
-        <select id="top-k" aria-label="最大片段数">
-          <option value="1">1 条</option><option value="3" selected>3 条</option>
-          <option value="5">5 条</option><option value="10">10 条</option>
-        </select>
-        <button type="submit" id="submit">提问</button>
-      </div>
-      <div class="examples">
-        <button type="button" data-question="一线城市的住宿报销上限是多少？">住宿报销上限</button>
-        <button type="button" data-question="报销需要哪些材料？">报销材料</button>
-      </div>
-    </form>
-    <p class="status" id="status" role="status"></p>
-    <div class="columns">
-      <section class="card"><h2>回答</h2><p class="text" id="answer">提问后在此显示回答。</p></section>
-      <section class="card"><h2>检索资料</h2><div id="sources">提问后在此显示命中的资料。</div></section>
-    </div>
-  </main>
-  <script>
-    const form = document.querySelector("#ask-form");
-    const question = document.querySelector("#question");
-    const topK = document.querySelector("#top-k");
-    const submit = document.querySelector("#submit");
-    const status = document.querySelector("#status");
-    const answer = document.querySelector("#answer");
-    const sources = document.querySelector("#sources");
-
-    for (const button of document.querySelectorAll("[data-question]")) {
-      button.addEventListener("click", () => {
-        question.value = button.dataset.question;
-        question.focus();
-      });
-    }
-
-    function renderSources(items) {
-      sources.replaceChildren();
-      if (!items.length) {
-        sources.textContent = "没有匹配的资料。";
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+<path id="doc" d="M6 3h9l4 4v14H5V3zM14 3v5h5M9 12h6m-6 4h5"/>
+<path id="open" d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+</defs></svg>
+<header><nav class="wrap">
+<a class="brand" href="/demo"><svg width="36" height="36" viewBox="0 0 36 36" fill="#176653"><path d="M2 7l14 5v21L2 27zM20 12l14-5v20l-14 6zM7 4l10 1 11-4-10 8z"/></svg>企业知识库</a>
+<a href="/docs" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24"><use href="#open"/></svg>接口文档<svg class="icon" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+</nav></header>
+<main class="wrap">
+<div>
+<div class="home">
+<div class="kicker">企业政策检索工作台</div>
+<h1>公司制度，<span>问一句就能查到原文</span></h1>
+<p class="intro">用日常语言提问，查看答案和对应的制度条款。</p>
+</div>
+<a href="/demo" class="back"><svg class="icon" viewBox="0 0 24 24" style="transform:rotate(180deg)"><use href="#arrow"/></svg>返回首页</a>
+<form id="ask-form">
+<textarea id="question" aria-label="问题" placeholder="输入你想了解的制度或流程…" maxlength="500" required></textarea>
+<div class="bar">
+<label><svg class="icon" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>最多返回<select id="top-k" aria-label="最多返回的片段数"><option value="1">1 条</option><option selected value="3">3 条</option><option value="5">5 条</option><option value="10">10 条</option></select></label>
+<button id="submit">提问<svg class="icon" viewBox="0 0 24 24"><use href="#arrow"/></svg></button>
+</div></form>
+<section class="home examples"><h2>试试这样问</h2>
+<button><svg class="icon" viewBox="0 0 24 24"><path d="M3 19V6h18v13zM9 6V3h6v3M7 6v13M17 6v13"/></svg>一线城市住宿报销上限是多少？<svg class="icon end" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+<button><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></svg>年假需要提前多久申请？<svg class="icon end" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+<button><svg class="icon" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM12 17v4m-5 0h10"/></svg>每周可以申请几天远程办公？<svg class="icon end" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+</section>
+</div>
+<aside>
+<svg class="book" viewBox="0 0 340 360" aria-hidden="true">
+<defs>
+<linearGradient id="cloth" x2="1" y2="1"><stop stop-color="#256652"/><stop offset="1" stop-color="#103d35"/></linearGradient>
+<linearGradient id="spine"><stop stop-color="#082f27"/><stop offset=".45" stop-color="#326b55"/><stop offset=".9" stop-color="#174b3e"/><stop offset="1" stop-color="#0e382d"/></linearGradient>
+<pattern id="paper" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#eee9d9"/><path d="M0 0H2" stroke="#bfb59d" stroke-width=".65"/></pattern>
+<pattern id="weave" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H3M0 0V3" stroke="white" opacity=".09"/></pattern>
+<filter id="soft" x="-50%" y="-50%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+<clipPath id="edge"><rect x="19" width="190" height="266" rx="4"/></clipPath>
+</defs>
+<g transform="translate(49 52) rotate(-9 105 130) skewX(3)">
+<rect width="214" height="272" x="5" y="16" rx="10" fill="#162e21" opacity=".28" filter="url(#soft)"/>
+<rect width="210" height="270" y="11" rx="6" fill="#0a3028"/>
+<rect x="5" y="4" width="202" height="274" rx="5" fill="url(#paper)"/>
+<path d="M154 269h21v36l-10-8-11 8z" fill="#b98645"/>
+<rect width="210" height="268" rx="5" fill="url(#cloth)"/>
+<rect width="210" height="268" rx="5" fill="url(#weave)"/>
+<path d="M18 0H7Q0 0 0 9v261q0-6 18-2z" fill="url(#spine)"/>
+<g fill="#e8d5a1" text-anchor="middle">
+<path d="M4 24h10M4 28h10M4 239h10M4 243h10M89 105h50" stroke="#d7ba77" fill="none"/>
+<text x="115" y="73" font-family="SimSun,serif" font-size="23" letter-spacing="4" font-weight="bold">制度汇编</text>
+<text x="114" y="91" font-family="Georgia" font-size="7.5" letter-spacing="1.6">POLICY HANDBOOK</text>
+<circle cx="149" cy="152" r="12"/>
+</g>
+<g clip-path="url(#edge)" fill="none" stroke="#dac288" stroke-width=".72">
+<path opacity="0.48" d="M15 159 Q61 130 104 176 T216 153"/><path opacity="0.497" d="M15 163 Q61 135 104 178.9 T216 156"/><path opacity="0.514" d="M15 167 Q61 140 104 181.8 T216 159"/><path opacity="0.531" d="M15 171 Q61 145 104 184.7 T216 162"/><path opacity="0.548" d="M15 175 Q61 150 104 187.6 T216 165"/><path opacity="0.565" d="M15 179 Q61 155 104 190.5 T216 168"/><path opacity="0.582" d="M15 183 Q61 160 104 193.4 T216 171"/><path opacity="0.599" d="M15 187 Q61 165 104 196.3 T216 174"/><path opacity="0.616" d="M15 191 Q61 170 104 199.2 T216 177"/><path opacity="0.633" d="M15 195 Q61 175 104 202.1 T216 180"/><path opacity="0.65" d="M15 199 Q61 180 104 205 T216 183"/><path opacity="0.667" d="M15 203 Q61 185 104 207.9 T216 186"/><path opacity="0.6839999999999999" d="M15 207 Q61 190 104 210.8 T216 189"/><path opacity="0.7010000000000001" d="M15 211 Q61 195 104 213.7 T216 192"/><path opacity="0.718" d="M15 215 Q61 200 104 216.6 T216 195"/><path opacity="0.735" d="M15 219 Q61 205 104 219.5 T216 198"/><path opacity="0.752" d="M15 223 Q61 210 104 222.4 T216 201"/><path opacity="0.769" d="M15 227 Q61 215 104 225.3 T216 204"/><path opacity="0.786" d="M15 231 Q61 220 104 228.2 T216 207"/><path opacity="0.8029999999999999" d="M15 235 Q61 225 104 231.1 T216 210"/><path opacity="0.8200000000000001" d="M15 239 Q61 230 104 234 T216 213"/><path opacity="0.837" d="M15 243 Q61 235 104 236.9 T216 216"/><path opacity="0.854" d="M15 247 Q61 240 104 239.8 T216 219"/><path opacity="0.871" d="M15 251 Q61 245 104 242.7 T216 222"/><path opacity="0.888" d="M15 255 Q61 250 104 245.6 T216 225"/><path opacity="0.905" d="M15 259 Q61 255 104 248.5 T216 228"/><path opacity="0.922" d="M15 263 Q61 260 104 251.39999999999998 T216 231"/>
+<path d="M16 216 Q50 231 125 197 T215 189"/><path d="M16 219.2 Q50 235 125 201 T215 193.6"/><path d="M16 222.4 Q50 239 125 205 T215 198.2"/><path d="M16 225.6 Q50 243 125 209 T215 202.8"/><path d="M16 228.8 Q50 247 125 213 T215 207.4"/><path d="M16 232 Q50 251 125 217 T215 212"/><path d="M16 235.2 Q50 255 125 221 T215 216.6"/><path d="M16 238.4 Q50 259 125 225 T215 221.2"/><path d="M16 241.6 Q50 263 125 229 T215 225.8"/><path d="M16 244.8 Q50 267 125 233 T215 230.4"/><path d="M16 248 Q50 271 125 237 T215 235"/><path d="M16 251.2 Q50 275 125 241 T215 239.6"/><path d="M16 254.4 Q50 279 125 245 T215 244.2"/><path d="M16 257.6 Q50 283 125 249 T215 248.8"/><path d="M16 260.8 Q50 287 125 253 T215 253.39999999999998"/><path d="M16 264 Q50 291 125 257 T215 258"/><path d="M16 267.2 Q50 295 125 261 T215 262.6"/>
+</g></g></svg>
+<div class="caption"><div class="row"><b>制度条款摘录</b><span>二、差旅标准 · 补贴</span></div>
+<h2>差旅与费用报销制度</h2>
+<p>出差补贴每人每天 120 元，按实际出差天数计算，含餐费与通讯费，不再单独报销餐费。</p></div>
+</aside>
+<div id="workspace">
+<section><h2><svg class="icon" viewBox="0 0 24 24"><path d="M3 4h18v14H9l-6 4zM7 9h10m-10 4h6"/></svg><span id="title">结论</span><small role="status" id="status"></small></h2><div id="answer"></div></section>
+<section><h2><svg class="icon" viewBox="0 0 24 24"><use href="#open"/></svg>原文依据</h2><div id="sources"></div></section>
+</div>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const form = $('#ask-form'), question = $('#question'), submit = $('#submit');
+const answer = $('#answer'), sources = $('#sources'), state = $('#status');
+function el(tag, text='', cls='') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = cls;
+  return node;
+}
+function showExcerpt(container, text) {
+  const lines = text.split('\n');
+  const cells = line => line.trim().slice(1,-1).split('|').map(x=>x.trim());
+  for(let i=0;i<lines.length;i++){
+    if(lines[i].startsWith('|') && /^\|[ |:-]+\|$/.test(lines[i+1])){
+      const table = el('table');
+      const header = table.insertRow();
+      cells(lines[i]).forEach(c=>header.append(el('th', c)));
+      i++;
+      while(lines[i+1]?.startsWith('|')){
+        const row = table.insertRow();
+        cells(lines[++i]).forEach(c=>row.insertCell().textContent=c);
       }
-      for (const item of items) {
-        const article = document.createElement("article");
-        article.className = "passage";
-        const heading = document.createElement("h3");
-        heading.textContent = "[" + item.number + "] " + item.heading;
-        const meta = document.createElement("p");
-        meta.className = "meta";
-        meta.textContent = item.source + " · BM25 " + item.score.toFixed(4);
-        const excerpt = document.createElement("p");
-        excerpt.className = "text";
-        excerpt.textContent = item.text;
-        article.append(heading, meta, excerpt);
-        sources.append(article);
-      }
+      container.append(table);
+    } else if(lines[i] || !(lines[i+1]?.startsWith('|') || lines[i-1]?.startsWith('|'))) container.append(lines[i]+'\n');
+  }
+}
+function renderSources(items) {
+  sources.replaceChildren();
+  for(const item of items){
+    const card = el('article');
+    card.id = 'source-'+item.number;
+    card.tabIndex = -1;
+    const details = el('details');
+    details.open = item===items[0];
+    const heading = el('summary',item.heading);
+    heading.prepend(el('span',item.number,'num'),' ');
+    const excerpt = el('div','','excerpt');
+    showExcerpt(excerpt,item.text);
+    details.append(heading,el('p',item.source+' · BM25 '+item.score.toFixed(2),'meta'),excerpt);
+    card.append(details);
+    sources.append(card);
+  }
+  if(!items.length) sources.textContent='没有匹配的条款。';
+}
+function highlight(number, jump){
+  const card = $('#source-'+number);
+  document.querySelectorAll('article').forEach(n=>{
+    n.classList.toggle('selected',n===card);
+    if(n===card || !jump) n.querySelector('details').open=n===card;
+  });
+  document.querySelectorAll('.ref').forEach(n=>n.classList.toggle('chosen',n.textContent===String(number)));
+  if(jump){
+    card.focus({preventScroll:true});
+    card.scrollIntoView({block:'nearest'});
+  }
+}
+function renderAnswer(raw,items){
+  const refs = new Map();
+  function rich(node,text){
+    for(const token of text.split(/(\[\d+\]|【\d+】|\d[\d,.]*\s*元)/g)){
+      const number = Number(token.slice(1,-1));
+      const item = /^[\[【]/.test(token) && items.find(x=>x.number===number);
+      if(item){
+        const ref = el('button',number,'ref');
+        ref.setAttribute('aria-label','查看依据 '+number+' '+item.heading);
+        ref.onclick=()=>highlight(number,true);
+        node.append('\u2060',ref);
+        refs.set(number,item);
+      } else if(/^\d[\d,.]*\s*元$/.test(token)) node.append(el('strong',token,'amount'));
+      else node.append(token);
     }
+  }
+  answer.replaceChildren();
+  const text = raw.trim().replaceAll('**','').replace(/^结论[：:]\s*/,'');
+  // Keep trailing citations with the sentence, even when they follow punctuation.
+  const first = text.match(/^[\s\S]*?(?:。|\n)(?:[ \t]*(?:\[\d+\]|【\d+】))*/);
+  const rest = first ? text.slice(first[0].length).trim() : '';
+  const hasDetail = rest.replace(/\[\d+\]|【\d+】/g,'').trim().length > 0;
+  const lead = el('p','','lead');
+  rich(lead,hasDetail ? first[0].trim() : text);
+  answer.append(lead);
+  if(hasDetail){
+    const detail=el('p');
+    rich(detail,rest.replace(/^说明[：:]\s*/,''));
+    answer.append(el('h3','说明'),detail);
+  }
+  if(refs.size){
+    const links=el('div','引用　','links');
+    for(const [number,item] of refs){
+      const link=el('button');
+      link.append(el('span',number,'num'),item.heading);
+      link.onclick=()=>highlight(number,true);
+      links.append(link);
+    }
+    answer.append(links);
+    highlight(refs.keys().next().value,false);
+  }
+}
 
-    async function consumeEvents(response, handle) {
+async function consumeEvents(response, handle) {
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
@@ -146,59 +297,76 @@
       }
     }
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const input = question.value.trim();
-      if (!input) {
-        status.textContent = "请输入问题。";
-        question.focus();
-        return;
-      }
-      submit.disabled = true;
-      status.dataset.error = "false";
-      status.textContent = "正在检索资料…";
-      answer.textContent = "";
-      sources.replaceChildren();
-
-      let finished = false;
-      try {
-        const response = await fetch("/ask/stream", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: input, top_k: Number(topK.value) }),
-        });
-        if (!response.ok) {
-          const error = await response.json();
-          throw new Error(typeof error.detail === "string" ? error.detail : "请检查问题和返回条数。");
-        }
-        await consumeEvents(response, (name, data) => {
-          if (name === "sources") {
-            renderSources(data.sources);
-            status.textContent = "资料已返回，等待回答…";
-          } else if (name === "delta") {
-            answer.append(document.createTextNode(data.text));
-          } else if (name === "done") {
-            finished = true;
-            status.textContent = data.mode === "no_match" ? "未找到相关片段" : "查询完成";
-            if (data.mode === "retrieval_only") {
-              status.textContent = "检索模式";
-              answer.textContent = "未配置 DeepSeek API Key。请查看命中的资料。";
-            }
-          } else if (name === "error") {
-            throw new Error(data.detail);
-          }
-        });
-        if (!finished) {
-          throw new Error("连接提前结束，请重试。");
-        }
-      } catch (error) {
-        status.dataset.error = "true";
-        status.textContent = error.message;
-        answer.textContent = "未获得完整回答。";
-      } finally {
-        submit.disabled = false;
-      }
+    
+document.querySelectorAll('.examples button').forEach(button=>{
+  button.onclick=()=>{
+    question.value=button.textContent.trim();
+    form.requestSubmit();
+  };
+});
+question.oninput=()=>question.setCustomValidity('');
+question.onkeydown=e=>{
+  if(e.key==='Enter' && !e.shiftKey && !e.isComposing && e.keyCode!==229){
+    e.preventDefault();
+    form.requestSubmit();
+  }
+};
+form.onsubmit=async e=>{
+  e.preventDefault();
+  const input=question.value.trim();
+  if(submit.disabled) return;
+  if(!input){
+    question.setCustomValidity('请输入问题。');
+    question.reportValidity();
+    return;
+  }
+  const topK=$('#top-k');
+  submit.disabled=topK.disabled=question.readOnly=true;
+  question.blur();
+  question.scrollTop=0;
+  document.body.classList.add('active');
+  window.scrollTo(0,0);
+  state.className='';
+  state.textContent='正在检索…';
+  $('#title').textContent='结论';
+  answer.replaceChildren();
+  sources.textContent='正在查找相关条款…';
+  let items=[],raw='',mode='';
+  try{
+    const response=await fetch('/ask/stream',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:input,top_k:parseInt(topK.value,10)})
     });
-  </script>
-</body>
-</html>
+    if(!response.ok) throw Error('请求失败（HTTP '+response.status+'），请稍后重试。');
+    await consumeEvents(response,(name,data)=>{
+      if(name==='sources'){
+        items=data.sources;
+        renderSources(items);
+        state.textContent='正在生成回答…';
+      } else if(name==='delta'){
+        raw+=data.text;
+        answer.append(data.text);
+      } else if(name==='done') mode=data.mode;
+      else if(name==='error') throw Error(data.detail);
+    });
+    state.textContent='';
+    if(mode==='no_match'||raw.trim()==='根据现有资料，无法确定。'){
+      $('#title').textContent='暂无充分依据';
+      answer.textContent='根据现有资料，无法确定。请尝试更具体的制度名称或关键词。';
+    } else if(mode==='retrieval_only'){
+      $('#title').textContent='检索模式';
+      answer.textContent='当前未配置回答模型，请查看检索到的原文依据。';
+    } else if(mode==='generated' && raw.trim()) renderAnswer(raw,items);
+    else throw Error('回答未完整返回，请重新提问。');
+  }catch(error){
+    state.className='error';
+    state.textContent='请求失败';
+    $('#title').textContent='未获得完整回答';
+    answer.textContent=error instanceof TypeError?'无法连接问答服务，请检查连接后重试。':error.message;
+    if(!items.length) sources.textContent='暂无可用原文。';
+  }finally{
+    submit.disabled=topK.disabled=question.readOnly=false;
+  }
+};
+</script>
+</body></html>
